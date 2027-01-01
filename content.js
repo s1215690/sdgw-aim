@@ -432,6 +432,7 @@
   // 自動開火：準星喺提前量點 firePx 內＋武器 ready 才開槍（唔浪費子彈）；半自動武器逐發 click。
   // 自動換武裝：當前武器 0 彈 → 按鍵切去同形態另一把有彈嘅（非近戰優先，其次剩彈多）。
   let autoFireOn = false, firePulseUntil = 0, lastSwitchAt = 0, blindNext = 0;
+  let prevBullets = null, shotAt = -1e9;   // 偵測「剛射咗一發」用嚟即刻交替射擊
   function setAutoFire(on) {
     if (on === autoFireOn) return;
     autoFireOn = on;
@@ -474,7 +475,8 @@
     if (!d0) return;
     const empty = d0[0] > 0 && s0[0] <= 0;        // 真係冇彈（近戰／無限彈 d0[0]===0 唔算）
     const cooling = s0[1] > 0;                    // 仲冷卻中
-    const rapid = !empty && cooling && cfg.rapidSwap !== false && engaged;   // 交替射擊
+    const justFired = now - shotAt < 600;                 // 啱射完（即使 Cool 未顯示 >0）
+    const rapid = !empty && (cooling || justFired) && cfg.rapidSwap !== false && engaged;   // 交替射擊
     if (!empty && !rapid) return;
     const cd = empty ? 600 : Math.max(40, +(cfg.rapidCd ?? 80));
     if (now - lastSwitchAt < cd) return;
@@ -507,6 +509,15 @@
     const foes = scanFoes(cv, cvr);
     const now = performance.now();
     readBridge(now);
+    // 追蹤自己各武器子彈數：一跌 = 啱啱射咗一發 → shotAt（交替射擊要即刻觸發，唔等 Cool>0）
+    if (fr && fr.me && fr.me.sl) {
+      const slb = fr.me.sl;
+      if (prevBullets) for (let i = 0; i < slb.length; i++) {
+        const b = slb[i] ? slb[i][0] : 0, pb = prevBullets[i];
+        if (pb !== undefined && b < pb) shotAt = now;
+      }
+      prevBullets = slb.map(x => x ? x[0] : 0);
+    } else prevBullets = null;
     const K = cvr.height * 1.2217;
 
     // 選目標：最近 onScreen（v1.8 規則）＋ 20% 位置黏滯，避免多敵人密集時最近目標跳動；
@@ -597,8 +608,8 @@
     if (Math.random() > 0.03) dispatchMouseMove(stepX / scale, stepY / scale);
 
     // 自動換武器：冇彈 → 換槍；冷卻中 → 交替射擊（切去 ready 嘅槍）加快射速
-    const lockedOn = Math.hypot(ex, ey) <= (cfg.firePx ?? 18) * 1.5;
-    autoSwitchWeapon(now, cfg.enabled && aimKeyHeld && cfg.autoFire !== false && lockedOn);
+    // 交替射擊只喺「啱啱射完（cooling/justFired）」時觸發，唔需要再檢查誤差；有目標＋按住自瞄鍵已足夠
+    autoSwitchWeapon(now, cfg.enabled && aimKeyHeld && cfg.autoFire !== false);
 
     // 自動開火（要有 bridge 嘅 me 資料）：誤差細＋武器 ready 才开枪；半自動武器逐發 click
     if (cfg.autoFire !== false) {
@@ -608,7 +619,9 @@
         const hasAmmo = !dp || dp[0] === 0 || sl[0] > 0;
         const autoW = !dp || dp[3] === 1;
         // 綠框閘：遊戲自己嘅 aimHit（sim.view().aimHit）＝遊戲認為準星已對住敵人
-        const greenOk = cfg.aimHitGate === false || fr.lk < 0 || fr.lk === 1;
+        // 剛切槍（lastSwitchAt 400ms 內）遊戲嘅 aimHit 可能未更新 → 用自己嘅誤差閘頂住，唔好卡死開火
+        const justSwitched = now - lastSwitchAt < 400;
+        const greenOk = cfg.aimHitGate === false || fr.lk < 0 || fr.lk === 1 || (justSwitched && Math.hypot(ex, ey) <= (cfg.firePx ?? 18));
         const errPx = Math.hypot(ex, ey);
         const wantBase = cfg.enabled && aimKeyHeld && hasAmmo && greenOk && errPx <= (cfg.firePx ?? 18);
         fireWhy = !cfg.enabled ? "off" : !aimKeyHeld ? "noaimkey" : !hasAmmo ? "noammo" : !greenOk ? "green0" : errPx > (cfg.firePx ?? 18) ? "err" : sl[1] > 0 ? "cool" : "fire";

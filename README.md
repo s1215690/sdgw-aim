@@ -1,3 +1,9 @@
+## v2.14.0：交替射擊（交換武器）改立即觸發
+- 以前要等 `Cool > 0` 才觸發切換；實際 Cool 要攻擊動作完才顯示（~25 tick）→ 太遲。現在追蹤各武器 Bullets 下降（= 啱啱射咗一發）即刻 `shotAt`，`justFired` 期間直接切去 ready 嘅另一把。
+- 交替唔再要求誤差 ≤ firePx×1.5（只需要按住自瞄鍵＋autoFire 開）——因為 cooling/justFired 本身就係射完之後。
+- 剛切槍 400ms 內：綠框閘（aimHit）改用自己誤差頂住（`justSwitched`），避免切完槍綠框未更新而卡死唔射。
+- 實測 trace（bot 房）：射 → ~25 tick 遊戲才接受切槍 → 再 ~20 tick 才射得 = 每 ~39 tick 一發；單用步槍係 30 tick 一發。即係短冷卻武器交替反而慢少少（遊戲有切槍硬直），但可以燒埋另一把嘅彈藥（唔使等回彈）。長冷卻武器（大炮 40+、狙擊）交替才明顯有效。
+
 ## v2.13.0：Popup 顯示「點解唔開火」
 - stats 加 `fw`：off / noaimkey / noammo / green0（綠框未出）/ err（誤差>firePx）/ cool（冷卻）/ fire；popup 追蹤中狀態行加入「火 …」。
 - 目的：唔開槍時一眼睇到原因。
