@@ -73,7 +73,8 @@
           if (u.Active === false || u.Dead) continue;
           out.u.push([u.Id, u.Team, u.M, Math.round(u.Hp), Math.round(u.HpMax || 0),
             Math.round(u.Pos.X * 10) / 10, Math.round(u.Pos.Y * 10) / 10, Math.round(u.Pos.Z * 10) / 10,
-            Math.round(((window.__sdgwMc && window.__sdgwMc[u.Machine]) || 0) * 10) / 10]);
+            Math.round(((window.__sdgwMc && window.__sdgwMc[u.Machine]) || 0) * 10) / 10,
+            Math.round((u.Yaw || 0) * 1000) / 1000]);
         }
         // 自己嘅武器狀態（自動開火／自動換武裝用）：Weapon=當前槽、Slots=[Bullets,Cool,Charge]、Ws=武器 id 表
         try {

@@ -18,7 +18,7 @@ try {
     const s = JSON.parse(await h.evalIso(`JSON.stringify(window.__sdgwAim.stats())`));
     if (!s.active) continue;
     seen++; if (s.lk === 1) one++;
-    console.log(JSON.stringify({ lk: s.lk, ex: s.ex, ey: s.ey, dist: s.dist, af: s.paf }));
+    console.log(JSON.stringify({ lk: s.lk, bk: s.bk, ex: s.ex, ey: s.ey, dist: s.dist, af: s.paf }));
   }
   console.log('seen', seen, 'lk=1', one);
   await h.evalIso(`window.__sdgwAim.press(false)`);
