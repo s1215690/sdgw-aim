@@ -1,4 +1,8 @@
-# SDGW 自瞄輔助 v2.10.2
+## v2.10.3：移除自動更新功能（回到 2.10.2 代碼）
+- 刪除 update.html / update.js、彈窗「檢查／安裝更新（GitHub）」按鈕、manifest 的 raw.githubusercontent host permission。
+- 功能等於 2.10.2（v2.11.0 的「背擊優先」已還原，唔再影響選目標準確度）。
+
+# SDGW 自瞄輔助 v2.10.3
 
 以你最穩嗰版 **v1.8.0 reference** 為底重做，跟住只加咗唔影響控制嘅嘢。
 

@@ -22,10 +22,6 @@ const aimHitGateEl = document.getElementById("aimHitGate");
 const meleeNoAimEl = document.getElementById("meleeNoAim");
 const firePxEl = document.getElementById("firePx");
 const firePxLbl = document.getElementById("firePxLbl");
-const updBtn = document.getElementById("updBtn");
-updBtn.addEventListener("click", () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("update.html") });
-});
 
 const KEY_LABEL = (code) => {
   if (code === "Mouse2") return "右鍵";
