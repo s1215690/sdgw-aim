@@ -121,7 +121,8 @@ setInterval(() => {
       if (chrome.runtime.lastError || !r) { aimStats.textContent = "狀態：開一個 sd.yongpu.net 分頁"; logBox.textContent = "log：—"; return; }
       if (!r.enabled) { aimStats.textContent = "狀態：已停用"; return; }
       if (r.active) aimStats.textContent = "追蹤中｜誤差 " + r.dist + "px｜派咗 " + (r.dispatched || 0) + " 個事件｜bridge " + (r.br ? "✓" : "✗") + "｜me " + (r.me ? "✓" : "✗") + "｜綠框 " + (r.lk > 0 ? "✓" : (r.lk < 0 ? "—" : "✗"));
-      else aimStats.textContent = "待機｜按住 " + KEY_LABEL(r.key) + " 追蹤（cone " + r.cone + "px）";
+      else if (r.melee) aimStats.textContent = "近戰武器：自瞄已停用（近戰武器時唔自瞄）｜bridge " + (r.br ? "✓" : "✗");
+      else aimStats.textContent = "待機｜按住 " + KEY_LABEL(r.key) + " 追蹤（cone " + r.cone + "px）｜bridge " + (r.br ? "✓" : "✗") + "｜me " + (r.me ? "✓" : "✗");
       chrome.tabs.sendMessage(tabs[0].id, { type: "sdgw-aim-log" }, (l) => {
         if (chrome.runtime.lastError || !l || !l.log) return;
         logBox.textContent = l.log.map((e) => e.t + "ms " + e.m).join("\n") || "log：（空）";

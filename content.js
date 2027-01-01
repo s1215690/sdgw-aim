@@ -542,7 +542,8 @@
     const meleeNow = !!(wdef && wdef[4] === 1);
     if (best && meleeNow && cfg.meleeNoAim !== false) {
       if (autoFireOn) setAutoFire(false);
-      lastStats = { active: false, locked: false, melee: true, dist: Math.round(bd), gain: +gain.toFixed(3), cone: cfg.conePx, dispatched };
+      lastStats = { active: false, locked: false, melee: true, dist: Math.round(bd), gain: +gain.toFixed(3), cone: cfg.conePx, dispatched,
+        br: fr ? 1 : 0, me: (fr && fr.me) ? 1 : 0, lk: fr ? fr.lk : -1 };
       if (loggedActive) { loggedActive = false; dlog("melee idle"); }
       lastT = now;
       hideRing();
@@ -552,7 +553,8 @@
 
     if (!best) {
       if (autoFireOn) setAutoFire(false);
-      lastStats = { active: false, locked: false, dist: bd === 1e9 ? -1 : Math.round(bd), gain: +gain.toFixed(3), cone: cfg.conePx, dispatched };
+      lastStats = { active: false, locked: false, dist: bd === 1e9 ? -1 : Math.round(bd), gain: +gain.toFixed(3), cone: cfg.conePx, dispatched,
+        br: fr ? 1 : 0, me: (fr && fr.me) ? 1 : 0, lk: fr ? fr.lk : -1 };
       if (loggedActive) { loggedActive = false; dlog("idle"); }
       lastT = now;
       hideRing();

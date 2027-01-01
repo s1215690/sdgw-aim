@@ -1,3 +1,7 @@
+## v2.12.0：Popup 診斷加「近戰武器停用自瞄」提示
+- content 嘅 inactive stats 都帶 `br/me/lk`；popup 待機時顯示 bridge ✓/✗、me ✓/✗。
+- 若目前武器係近戰（meleeNoAim 開）→ popup 顯示「近戰武器：自瞄已停用」。
+
 # SDGW 自瞄輔助 v2.10.1
 
 以你最穩嗰版 **v1.8.0 reference** 為底重做，跟住只加咗唔影響控制嘅嘢。
