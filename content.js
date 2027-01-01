@@ -323,11 +323,9 @@
         }
       }
       for (const [id, v] of velMap) if (now - v.seen > 1000) velMap.delete(id);
-      // 自己（相機）速度：視差要靠「鏡頭位置」差，唔係機體 Pos——衝刺時相機有自己嘅滯後（CamLag/camDash），
-      // 用機體速度會同螢幕實際位移唔同步。優先用 d.cam，冇就用 d.me.p。
-      const sp = (Array.isArray(d.cam) ? d.cam : (d.me && Array.isArray(d.me.p) ? d.me.p : null));
-      if (sp) {
-        const p = sp;
+      // 自己速度（由自己 Pos 差／tick 差；用嚟做「自己橫移」視差補償）
+      if (d.me && Array.isArray(d.me.p)) {
+        const p = d.me.p;
         if (!selfVel) selfVel = { t: d.t, x: p[0], y: p[1], z: p[2], vx: 0, vy: 0, vz: 0 };
         const dtT = d.t - selfVel.t;
         if (dtT > 0) {
@@ -335,14 +333,14 @@
           const ddx = (p[0] - selfVel.x) / dt, ddy = (p[1] - selfVel.y) / dt, ddz = (p[2] - selfVel.z) / dt;
           if (Math.hypot(ddx, ddy, ddz) > 6000) { selfVel.vx = selfVel.vy = selfVel.vz = 0; }  // 重生／瞬移
           else {
-            const a = 1 - Math.exp(-dt / 0.03);
+            const a = 1 - Math.exp(-dt / 0.06);
             selfVel.vx += (ddx - selfVel.vx) * a;
             selfVel.vy += (ddy - selfVel.vy) * a;
             selfVel.vz += (ddz - selfVel.vz) * a;
           }
           selfVel.x = p[0]; selfVel.y = p[1]; selfVel.z = p[2]; selfVel.t = d.t;
         }
-        if (d.me) { d.me.vx = selfVel.vx; d.me.vy = selfVel.vy; d.me.vz = selfVel.vz; }
+        d.me.vx = selfVel.vx; d.me.vy = selfVel.vy; d.me.vz = selfVel.vz;
       }
       fr = { t: d.t, team: d.team, cam: d.cam, look: d.look, units: d.u, me: d.me || null,
         lk: (typeof d.lk === "number" ? d.lk : -1) };   // -1 = 舊 bridge 冇這欄

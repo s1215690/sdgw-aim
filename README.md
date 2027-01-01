@@ -1,13 +1,4 @@
-## v2.10.4：衝刺（quick dash）時自瞄唔準 — 改用鏡頭速度
-- `selfLead` 之前用機體 `me.p` 差計 V_self；但鏡頭有自己滯後（`CamLagTicks`、`camDash*`）→ 衝刺時相機位移同機體位移唔同步 → 視差補償用錯速度。
-- 改用 bridge 嘅 `cam`（CamPos）差計 V_self（冇 cam 才 fallback me.p），EMA τ 0.06 → 0.03（快啲追上衝刺）。
-- 公式不變：`lead = −K/af · [ V_target·(leadF+lag) − V_self·lag ]`。
-
-## v2.10.3：移除自動更新功能（回到 2.10.2 代碼）
-- 刪除 update.html / update.js、彈窗「檢查／安裝更新（GitHub）」按鈕、manifest 的 raw.githubusercontent host permission。
-- 功能等於 2.10.2（v2.11.0 的「背擊優先」已還原，唔再影響選目標準確度）。
-
-# SDGW 自瞄輔助 v2.10.4
+# SDGW 自瞄輔助 v2.10.1
 
 以你最穩嗰版 **v1.8.0 reference** 為底重做，跟住只加咗唔影響控制嘅嘢。
 

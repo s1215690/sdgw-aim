@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "SDGW 自瞄輔助｜SD Gundam Online World",
-  "version": "2.10.4",
+  "version": "2.10.1",
   "description": "sd.yongpu.net 戰鬥輔助：自瞄（命中盒中心）＋自動提前量＋綠框(aimHit)開火閘＋自動換武裝／交替射擊。",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://sd.yongpu.net/*"
+    "https://sd.yongpu.net/*",
+    "https://raw.githubusercontent.com/*"
   ],
   "content_scripts": [
     {
