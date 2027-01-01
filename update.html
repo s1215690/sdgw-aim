@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>SDGW 自瞄輔助 — 更新</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 30px auto; padding: 0 16px; line-height: 1.6; }
+  h1 { font-size: 20px; }
+  button { padding: 8px 14px; font-size: 14px; margin: 4px 6px 4px 0; cursor: pointer; }
+  #status { white-space: pre-wrap; background: #111; color: #9f9; padding: 10px; border-radius: 6px; font: 12px monospace; min-height: 60px; }
+  .ver { font-weight: bold; }
+  small { opacity: .75; }
+</style>
+</head>
+<body>
+  <h1>SDGW 自瞄輔助 — 一鍵更新</h1>
+  <p>目前版本：<span class="ver" id="cur">—</span>　最新版本：<span class="ver" id="lat">—</span></p>
+  <button id="checkBtn">檢查最新版本</button>
+  <button id="installBtn">下載並安裝最新版</button>
+  <button id="reloadBtn">重新載入擴充功能</button>
+  <div id="status">準備好。</div>
+  <p><small>
+    第一次更新會彈出資料夾選擇器：請揀你喺 chrome://extensions 載入嘅那個資料夾（例如 <code>D:\Harness Project\sdgw-aim</code>），
+    之後 Chrome 會記住呢個資料夾，下次唔使再揀。安裝完會自動重新載入擴充功能；之後請「關舊遊戲分頁 → 開新分頁」入場。
+  </small></p>
+  <script src="update.js"></script>
+</body>
+</html>

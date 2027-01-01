@@ -1,0 +1,79 @@
+D:\Harness Project\sdgw-aim | Node v24.22.1
+
+[1] node sim/ring-test.mjs (original runtime; exit 1)
+PASS defaults, 400px cone, display toggle, blur
+FAIL popup cone save keeps loaded key and acquires | saved binding | Mouse2 expected KeyQ
+PASS gate before blocker on down and up
+FAIL exclusive menu cancelled; disabled input passes through | native menu cancelled | false expected true
+FAIL rebind while held releases old gate | lock | true expected false
+PASS replacement reacquires nearest on same frame
+PASS same element: one acquisition, streak survives until frame 10
+PASS forced same-element changeTarget calls still draw
+PASS 0.39/0.41 flicker, visibility checks, zero box and clipping
+FAIL detached overlay remounts with existing HP pool | one attached overlay | 0 expected 1
+FAIL pointer lock canvas swap, collapse and recovery | lock | false expected true
+
+[2] node sim/ring-test.mjs (expanded checks, before same-element guard; exit 1)
+PASS defaults, 400px cone, display toggle, blur
+PASS popup cone save keeps loaded key and acquires
+PASS gate before blocker on down and up
+PASS exclusive menu cancelled; disabled input passes through
+PASS rebind while held releases old gate
+PASS replacement reacquires nearest on same frame
+PASS same element: one acquisition, streak survives until frame 10
+FAIL forced same-element changeTarget calls still draw | Expected values to be strictly equal: | 0 expected 1
+PASS sign learning and watchdog do not gate the ring
+PASS 0.39/0.41 flicker, visibility checks, zero box and clipping
+PASS detached overlay remounts with existing HP pool
+PASS pointer lock canvas swap, collapse and recovery
+
+[3] node --check popup.js (exit 0; no output)
+
+[4] node sim/controller-sim.mjs (exit 0)
+┌─────────┬─────────────┬─────┬─────────┬────────┬──────────┬──────────┬───────────┬────────┬───────┬─────────┬────────┐
+│ (index) │ name        │ fps │ scale   │ frames │ mean_s   │ peak_pct │ cross_pct │ lag_px │ reset │ wrong_s │ result │
+├─────────┼─────────────┼─────┼─────────┼────────┼──────────┼──────────┼───────────┼────────┼───────┼─────────┼────────┤
+│ 0       │ 'static'    │ 60  │ '1.000' │ '6'    │ '0.0863' │ '62.62'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 1       │ '50px/s'    │ 60  │ '1.000' │ '-'    │ '-'      │ '-'      │ '-'       │ '6.60' │ '-'   │ 0       │ 'PASS' │
+│ 2       │ 'loss 1s'   │ 60  │ '1.000' │ '4'    │ '0.0678' │ '62.12'  │ '-'       │ '-'    │ true  │ 0       │ 'PASS' │
+│ 3       │ 'sens 1'    │ 60  │ '1.333' │ '6'    │ '0.0863' │ '63.07'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 4       │ 'sens 5'    │ 60  │ '0.800' │ '6'    │ '0.0863' │ '62.36'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 5       │ 'scale 1.6' │ 60  │ '1.600' │ '6'    │ '0.0863' │ '62.35'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 6       │ 'scale .55' │ 60  │ '0.550' │ '6'    │ '0.0863' │ '62.69'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 7       │ '30Hz'      │ 30  │ '1.000' │ '2'    │ '0.0685' │ '32.15'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 8       │ '144Hz'     │ 144 │ '1.000' │ '14'   │ '0.0932' │ '84.50'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+└─────────┴─────────────┴─────┴─────────┴────────┴──────────┴──────────┴───────────┴────────┴───────┴─────────┴────────┘
+
+[5] node --check content.js (exit 0; no output)
+
+[6] node sim/geom-test.mjs (exit 0)
+case | viewport x,y | error px | result
+full | 343.5,215 | 0 | PASS
+bars 40 | 383.5,215 | 0 | PASS
+overlay +6,+11 | 389.5,226 | 0 | PASS
+zoom 1.25 | 429.375,268.75 | 0 | PASS
+scene scale only | 429.375,268.75 | 0 | PASS
+fixed translated | 343.5,215 | 0 | PASS
+
+[7] node sim/v18-test.mjs (exit 0)
+V18-TEST PASS | scan=3 hp readouts ok | xray toggle ok | labels+arrow ok | hpAll toggle ok
+
+[8] node sim/mouse-test.mjs (exit 0)
+MOUSE-TEST PASS | RMB gate on/off | button isolation | keyboard unaffected
+
+[9] node sim/hyst-test.mjs (exit 0)
+HYST-TEST PASS | alternating distances + DOM reorder | 9/10 frames + strict 55% | occlusion + xray | independent challengers | target loss + release + calibration resets
+
+[10] node sim/ring-test.mjs (final; exit 0)
+PASS defaults, 400px cone, display toggle, blur
+PASS popup cone save keeps loaded key and acquires
+PASS gate before blocker on down and up
+PASS exclusive menu cancelled; disabled input passes through
+PASS rebind while held releases old gate
+PASS replacement reacquires nearest on same frame
+PASS same element: one acquisition, streak survives until frame 10
+PASS forced same-element changeTarget preserves ring and streak
+PASS sign learning and watchdog do not gate the ring
+PASS 0.39/0.41 flicker, visibility checks, zero box and clipping
+PASS detached overlay remounts with existing HP pool
+PASS pointer lock canvas swap, collapse and recovery

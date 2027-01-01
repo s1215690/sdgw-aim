@@ -1,0 +1,5 @@
+sim/.live-profile/
+sim/.live-creds.json
+*.zip
+*.log
+node_modules/

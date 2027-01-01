@@ -1,0 +1,446 @@
+SDGW | Closed-loop drift test transcript | Node v24.22.1
+Working directory: D:\Harness Project\sdgw-aim
+Original content.js SHA256: 32de16dcce7fc391c89066ec26468fc03c4322fc8206fcf6af152f863f333446
+
+Numbered runs in execution order. Output includes failed experiments, not just the final build.
+01-17: initial cold-start exploration. All seeds began at one tick. Initial provisional
+limits were 30% overshoot, 30 px peak, 15 px worst 1s, 0.1/40 px/s static/moving path,
+zero sign changes and zero lock losses. Temporary JS candidates are scratch copies.
+rate5 = lower rate alone; pd1 = raw D gain 1; guards20 = floor 20 + ignore idle freeze;
+round/carry = quantization experiments; filter = low-pass D; p16f25 = 1.6 D, alpha .25.
+
+Quantization reference (Python, velocity x y and residual path/s, k=.30, 144 Hz;
+round the ideal goal to integer counts, then lag the camera and score seconds 2..10):
+50 0 30.444463459977868
+32 24 40.565448029628456
+36 48 45.05922005511926
+So total moving path is not net drift. The initial 40 px/s path limit rejected even the
+rounded reference. Final limits separate moving path and settled static tail from drift.
+
+18-19: comparable before/after on the final sim. Seeds 5..8 include idle before lock.
+Final limits in sim/cam-sim.mjs: no loss/flips, overshoot <=10%, peak <12 px,
+mean/worst 1s drift <2/6 px, static path <1 px/s and <0.01 after 4s; moving path <55 px/s.
+20-26: syntax and all six existing tests. Successful syntax check has no output.
+27-30: remove one change at a time from the final controller (scratch only), final sim.
+The project content.js was not modified by these ablations.
+
+In the tables, offset, path/s, drift/s and flipsAvg are means over runs. Peak, overshoot,
+worst1s and flipsMax are maxima. Lost counts runs with any loss, not unlocked frames.
+No frames excluded for loss. Offscreen values are modeled tangent-plane displacements.
+Commands and combined output follow (line endings normalized); [exit N] is the exit code.
+
+01 === Original controller, before edits ===
+$ node sim/cam-sim.mjs
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 5.948 15.626 57.888 0.682 0.181 13.405 0.056 2 0 38
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":3.386,"peak":11.677,"over":56.811,"path":5.802,"drift":1.43,"worst":9.845,"flips":0,"lost":false}
+strafe   72 580.677 1629.097 57.348 38.156 27.891 112.260 1.375 7 39 69
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":1,"offset":1425.981,"peak":1629.097,"over":56.83,"path":57.526,"drift":53.274,"worst":105.275,"flips":1,"lost":true}
+flee     72 91.737 748.060 55.399 25.439 14.287 108.551 1.611 6 24 54
+  first failure: {"mode":"flee","k":0.08,"hz":30,"seed":1,"offset":5.013,"peak":11.758,"over":53.336,"path":10.789,"drift":1.757,"worst":8.562,"flips":0,"lost":false}
+restart  72 300.000 540.000 - 60.000 60.000 60.000 6.667 10 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"drift":60,"worst":60,"flips":4,"lost":true}
+all      288 244.591 1629.097 57.888 31.069 25.590 112.260 2.427 10 135 233
+CAM-SIM FAIL | 55/288 runs passed
+[exit 1]
+
+02 === rate5 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/rate5.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 10.976 32.373 50.720 0.451 0.166 23.581 0.000 0 0 27
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":2.91,"peak":13.775,"over":43.385,"path":3.588,"drift":1.357,"worst":18.325,"flips":0,"lost":false}
+strafe   72 618.869 1512.948 51.196 47.741 46.334 122.458 3.222 7 66 66
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":1,"offset":1284.06,"peak":1487.344,"over":41.51,"path":58.191,"drift":53.563,"worst":110.158,"flips":1,"lost":true}
+flee     72 90.529 1060.199 46.242 28.832 13.417 702.593 1.111 6 20 45
+  first failure: {"mode":"flee","k":0.08,"hz":30,"seed":1,"offset":8.538,"peak":11.646,"over":40.147,"path":9.964,"drift":2.18,"worst":20.526,"flips":0,"lost":false}
+restart  72 300.000 540.000 - 60.000 60.000 60.000 6.667 10 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"drift":60,"worst":60,"flips":4,"lost":true}
+all      288 255.093 1512.948 51.196 34.256 29.979 702.593 2.750 10 158 210
+CAM-SIM FAIL | 78/288 runs passed
+[exit 1]
+
+03 === pd1 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/pd1.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 9.372 17.724 9.292 0.017 0.008 1.458 0.000 0 0 7
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":2.354,"peak":2.378,"over":9.292,"path":0.147,"drift":0.064,"worst":1.077,"flips":0,"lost":false}
+strafe   72 749.821 1649.780 8.541 36.667 33.096 97.054 1.083 2 47 62
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":1,"offset":1444.684,"peak":1647.216,"over":7.54,"path":56.111,"drift":52.659,"worst":94.883,"flips":1,"lost":true}
+flee     72 12.734 346.459 8.967 15.277 1.257 40.000 0.056 4 0 9
+  first failure: {"mode":"flee","k":0.08,"hz":60,"seed":4,"offset":186.468,"peak":346.459,"over":3.379,"path":39.96,"drift":39.991,"worst":40,"flips":4,"lost":false}
+restart  72 300.000 540.000 - 60.000 60.000 60.000 6.667 10 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"drift":60,"worst":60,"flips":4,"lost":true}
+all      288 267.982 1649.780 9.292 27.990 23.590 97.054 1.951 10 119 150
+CAM-SIM FAIL | 138/288 runs passed
+[exit 1]
+
+04 === guards20 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/guards20.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 5.925 15.626 57.888 0.686 0.183 13.405 0.000 0 0 36
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":3.386,"peak":11.677,"over":56.811,"path":5.802,"drift":1.43,"worst":9.845,"flips":0,"lost":false}
+strafe   72 11.742 399.032 57.348 17.681 1.658 50.000 0.069 5 1 39
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":1,"offset":4.7,"peak":7.535,"over":56.83,"path":5.931,"drift":1.023,"worst":6.132,"flips":0,"lost":false}
+flee     72 71.310 405.504 55.399 24.425 12.666 40.000 1.514 6 21 51
+  first failure: {"mode":"flee","k":0.08,"hz":30,"seed":1,"offset":5.013,"peak":11.758,"over":53.336,"path":10.789,"drift":1.757,"worst":8.562,"flips":0,"lost":false}
+restart  72 104.970 540.000 - 31.635 20.867 60.000 2.667 8 24 24
+  first failure: {"mode":"restart","k":0.08,"hz":144,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"drift":60,"worst":60,"flips":8,"lost":true}
+all      288 48.487 540.000 57.888 18.607 8.843 60.000 1.063 8 46 150
+CAM-SIM FAIL | 138/288 runs passed
+[exit 1]
+
+05 === pd1-guards20 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/pd1-guards20.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 9.372 17.724 9.292 0.017 0.008 1.458 0.000 0 0 7
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":2.354,"peak":2.378,"over":9.292,"path":0.147,"drift":0.064,"worst":1.077,"flips":0,"lost":false}
+strafe   72 10.238 19.963 8.582 10.578 0.459 3.369 0.000 0 0 0
+flee     72 10.268 20.451 8.967 14.813 0.709 4.201 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":16.134,"peak":18.494,"over":0,"path":40.901,"drift":1.233,"worst":3.544,"flips":0,"lost":false}
+restart  72 72.492 537.931 - 24.984 13.853 60.000 1.778 8 16 24
+  first failure: {"mode":"restart","k":0.08,"hz":144,"seed":1,"offset":295.879,"peak":535.866,"over":0,"path":60,"drift":60,"worst":60,"flips":8,"lost":true}
+all      288 25.593 537.931 9.292 12.598 3.757 60.000 0.444 8 16 39
+CAM-SIM FAIL | 249/288 runs passed
+[exit 1]
+
+06 === round08 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/round08.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.654 6.739 15.073 0.039 0.020 4.026 0.000 0 0 8
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":3.274,"peak":4.923,"over":15.073,"path":0.264,"drift":0.124,"worst":1.639,"flips":0,"lost":false}
+strafe   72 5.067 8.991 14.662 11.682 0.414 3.486 0.000 0 0 0
+flee     72 4.594 9.270 12.311 15.478 0.799 3.823 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":5.357,"peak":7.517,"over":0,"path":40.86,"drift":1.286,"worst":3.368,"flips":0,"lost":false}
+restart  72 4.888 9.945 - 16.492 0.760 4.241 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":5.37,"peak":7.538,"over":0,"path":46.065,"drift":1.139,"worst":3.27,"flips":0,"lost":false}
+all      288 4.551 9.945 15.073 10.923 0.498 4.241 0.000 0 0 24
+CAM-SIM FAIL | 264/288 runs passed
+[exit 1]
+
+07 === round065 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/round065.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.398 6.739 21.447 0.028 0.012 2.293 0.000 0 0 8
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":2.14,"peak":3.549,"over":21.447,"path":0.455,"drift":0.177,"worst":2.077,"flips":0,"lost":false}
+strafe   72 5.042 8.871 20.910 11.843 0.440 3.445 0.000 0 0 0
+flee     72 4.724 9.660 16.471 15.770 0.817 3.937 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":5.84,"peak":7.713,"over":0,"path":41.031,"drift":1.135,"worst":3.104,"flips":0,"lost":false}
+restart  72 5.034 10.015 - 16.855 0.789 4.558 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":6.276,"peak":8.138,"over":0,"path":46.173,"drift":1.308,"worst":3.738,"flips":0,"lost":false}
+all      288 4.549 10.015 21.447 11.124 0.514 4.558 0.000 0 0 24
+CAM-SIM FAIL | 264/288 runs passed
+[exit 1]
+
+08 === carry08 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/carry08.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 1.798 3.561 15.240 0.023 0.010 2.088 0.000 0 0 7
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":0.712,"peak":2.39,"over":15.24,"path":0.221,"drift":0.096,"worst":1.625,"flips":0,"lost":false}
+strafe   72 4.615 6.414 14.487 17.804 0.645 3.145 0.000 0 0 6
+  first failure: {"mode":"strafe","k":0.3,"hz":144,"seed":1,"offset":4.413,"peak":5.729,"over":0.706,"path":42.017,"drift":0.699,"worst":2.263,"flips":0,"lost":false}
+flee     72 3.602 5.714 12.492 16.274 0.736 4.722 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":3.672,"peak":5.269,"over":0,"path":42.416,"drift":1.201,"worst":3.451,"flips":0,"lost":false}
+restart  72 3.771 5.734 - 17.558 0.614 4.149 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":3.804,"peak":5.401,"over":0,"path":50.909,"drift":1.002,"worst":2.775,"flips":0,"lost":false}
+all      288 3.447 6.414 15.240 12.915 0.501 4.722 0.000 0 0 29
+CAM-SIM FAIL | 259/288 runs passed
+[exit 1]
+
+09 === filtered08 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/filtered08.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.836 6.739 17.718 0.015 0.006 1.284 0.000 0 0 5
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":2,"offset":1.985,"peak":2.054,"over":15.337,"path":0.175,"drift":0.076,"worst":1.284,"flips":0,"lost":false}
+strafe   72 5.213 9.243 15.121 12.496 0.444 3.220 0.000 0 0 0
+flee     72 4.726 9.308 13.572 16.527 0.852 3.456 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":5.874,"peak":7.679,"over":0,"path":40.573,"drift":1.191,"worst":3.019,"flips":0,"lost":false}
+restart  72 5.136 10.280 - 18.283 0.836 3.804 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":6.842,"peak":8.813,"over":0,"path":45.692,"drift":1.001,"worst":3.035,"flips":0,"lost":false}
+all      288 4.728 10.280 17.718 11.830 0.535 3.804 0.000 0 0 21
+CAM-SIM FAIL | 267/288 runs passed
+[exit 1]
+
+10 === round12 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/round12.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.906 6.739 4.835 0.013 0.005 1.592 0.000 0 0 4
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":4,"offset":2.076,"peak":2.527,"over":3.513,"path":0.102,"drift":0.045,"worst":0.752,"flips":0,"lost":false}
+strafe   72 4.915 8.708 5.060 11.699 0.388 3.196 0.000 0 0 0
+flee     72 4.305 8.992 3.655 15.604 0.744 3.424 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":4.295,"peak":5.956,"over":0,"path":44.795,"drift":1.193,"worst":3.415,"flips":0,"lost":false}
+restart  72 4.561 9.421 - 16.333 0.706 3.526 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":4.171,"peak":6.168,"over":0,"path":48.009,"drift":1.105,"worst":2.973,"flips":0,"lost":false}
+all      288 4.422 9.421 5.060 10.912 0.461 3.526 0.000 0 0 20
+CAM-SIM FAIL | 268/288 runs passed
+[exit 1]
+
+11 === round15 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/round15.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.685 6.739 2.517 0.006 0.003 0.624 0.000 0 0 0
+strafe   72 4.827 8.092 1.961 12.112 0.372 2.661 0.000 0 0 0
+flee     72 4.150 7.939 0.000 15.869 0.763 4.012 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":3.756,"peak":5.683,"over":0,"path":46.559,"drift":1.072,"worst":3.439,"flips":0,"lost":false}
+restart  72 8.186 521.356 - 17.306 1.518 60.000 0.111 8 1 9
+  first failure: {"mode":"restart","k":0.08,"hz":144,"seed":5,"offset":281.358,"peak":521.356,"over":0,"path":60,"drift":60,"worst":60,"flips":8,"lost":true}
+all      288 5.212 521.356 2.517 11.323 0.664 60.000 0.028 8 1 17
+CAM-SIM FAIL | 271/288 runs passed
+[exit 1]
+
+12 === filter12 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/filter12.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.676 6.739 3.706 0.016 0.007 2.887 0.000 0 0 5
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":3,"offset":2.348,"peak":2.378,"over":2.146,"path":0.125,"drift":0.054,"worst":0.918,"flips":0,"lost":false}
+strafe   72 5.111 8.831 3.848 12.282 0.412 2.928 0.000 0 0 0
+flee     72 4.495 8.846 0.000 16.327 0.833 3.905 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":4.861,"peak":7.23,"over":0,"path":40.348,"drift":1.192,"worst":3.196,"flips":0,"lost":false}
+restart  72 4.943 9.747 - 17.757 0.780 3.329 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":5.888,"peak":7.729,"over":0,"path":45.241,"drift":1.008,"worst":2.892,"flips":0,"lost":false}
+all      288 4.556 9.747 3.848 11.596 0.508 3.905 0.000 0 0 21
+CAM-SIM FAIL | 267/288 runs passed
+[exit 1]
+
+13 === filter15 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/filter15.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 4.003 6.739 2.183 0.007 0.003 1.186 0.000 0 0 1
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":8,"offset":2.342,"peak":2.378,"over":2.183,"path":0.162,"drift":0.07,"worst":1.186,"flips":0,"lost":false}
+strafe   72 5.016 8.528 2.308 12.395 0.427 2.840 0.000 0 0 0
+flee     72 4.363 8.712 0.000 16.350 0.823 4.015 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":4.357,"peak":6.223,"over":0,"path":40.338,"drift":1.12,"worst":2.669,"flips":0,"lost":false}
+restart  72 4.843 9.169 - 17.965 0.773 3.312 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":5.761,"peak":7.224,"over":0,"path":45.352,"drift":0.94,"worst":2.904,"flips":0,"lost":false}
+all      288 4.556 9.169 2.308 11.679 0.507 4.015 0.000 0 0 17
+CAM-SIM FAIL | 271/288 runs passed
+[exit 1]
+
+14 === p16f25 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/p16f25.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.968 6.739 0.615 0.011 0.006 3.087 0.000 0 0 1
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":2,"offset":0.827,"peak":3.558,"over":0.615,"path":0.463,"drift":0.278,"worst":3.087,"flips":0,"lost":false}
+strafe   72 5.019 8.528 0.701 12.670 0.442 3.024 0.000 0 0 0
+flee     72 4.398 8.711 0.000 16.730 0.858 3.678 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":4.398,"peak":5.94,"over":0,"path":40.753,"drift":1.076,"worst":2.892,"flips":0,"lost":false}
+restart  72 4.871 9.262 - 18.405 0.786 3.609 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":5.978,"peak":7.539,"over":0,"path":45.592,"drift":0.926,"worst":2.385,"flips":0,"lost":false}
+all      288 4.564 9.262 0.701 11.954 0.523 3.678 0.000 0 0 17
+CAM-SIM FAIL | 271/288 runs passed
+[exit 1]
+
+15 === p17f25 ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/p17f25.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 4.070 6.739 1.653 0.014 0.006 2.720 0.000 0 0 3
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":3.109,"peak":3.156,"over":1.121,"path":0.118,"drift":0.051,"worst":0.864,"flips":0,"lost":false}
+strafe   72 4.998 8.525 0.682 12.648 0.444 2.769 0.000 0 0 0
+flee     72 4.338 8.399 0.000 16.686 0.847 4.907 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":4.249,"peak":6.198,"over":0,"path":40.348,"drift":1.122,"worst":3.12,"flips":0,"lost":false}
+restart  72 4.825 9.253 - 18.238 0.778 3.411 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":5.924,"peak":7.614,"over":0,"path":45.48,"drift":0.884,"worst":2.349,"flips":0,"lost":false}
+all      288 4.558 9.253 1.653 11.896 0.519 4.907 0.000 0 0 19
+CAM-SIM FAIL | 269/288 runs passed
+[exit 1]
+
+16 === p16f25trunc ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/p16f25trunc.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 9.126 17.724 2.569 0.017 0.007 1.560 0.000 0 0 7
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":2.002,"peak":2.054,"over":2.393,"path":0.147,"drift":0.064,"worst":1.078,"flips":0,"lost":false}
+strafe   72 10.294 19.788 3.255 12.272 0.493 3.107 0.000 0 0 0
+flee     72 10.363 20.378 0.000 16.218 0.758 3.441 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":16.151,"peak":18.206,"over":0,"path":40.663,"drift":1.185,"worst":3.157,"flips":0,"lost":false}
+restart  72 11.038 20.833 - 18.138 0.751 3.661 0.000 0 0 8
+  first failure: {"mode":"restart","k":0.3,"hz":144,"seed":1,"offset":17.566,"peak":19.275,"over":0,"path":45.655,"drift":0.93,"worst":2.489,"flips":0,"lost":false}
+all      288 10.205 20.833 3.255 11.661 0.502 3.661 0.000 0 0 23
+CAM-SIM FAIL | 265/288 runs passed
+[exit 1]
+
+17 === p16f25nofreezechange ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/p16f25nofreezechange.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.968 6.739 0.615 0.011 0.006 3.087 0.000 0 0 1
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":2,"offset":0.827,"peak":3.558,"over":0.615,"path":0.463,"drift":0.278,"worst":3.087,"flips":0,"lost":false}
+strafe   72 5.019 8.528 0.701 12.670 0.442 3.024 0.000 0 0 0
+flee     72 4.398 8.711 0.000 16.730 0.858 3.678 0.000 0 0 8
+  first failure: {"mode":"flee","k":0.3,"hz":144,"seed":1,"offset":4.398,"peak":5.94,"over":0,"path":40.753,"drift":1.076,"worst":2.892,"flips":0,"lost":false}
+restart  72 300.000 540.000 - 60.000 60.000 60.000 6.000 8 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"drift":60,"worst":60,"flips":4,"lost":true}
+all      288 78.346 540.000 0.701 22.353 15.326 60.000 1.500 8 72 81
+CAM-SIM FAIL | 207/288 runs passed
+[exit 1]
+
+18 === Original - mixed idle ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/original.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 (5..8 after idle) | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 46.131 1014.620 58.948 0.748 0.199 20.933 0.181 1 3 68
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":3.386,"peak":11.677,"over":56.811,"path":5.802,"tailPath":0.111,"drift":1.43,"worst":9.845,"flips":0,"lost":false}
+strafe   72 593.411 1629.097 64.891 39.161 31.258 109.687 1.597 7 44 72
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":1,"offset":1425.981,"peak":1629.097,"over":56.83,"path":57.526,"tailPath":50.067,"drift":53.274,"worst":105.275,"flips":1,"lost":true}
+flee     72 115.563 1291.184 188.866 27.471 17.200 541.927 2.431 10 29 72
+  first failure: {"mode":"flee","k":0.08,"hz":30,"seed":1,"offset":5.013,"peak":11.758,"over":53.336,"path":10.789,"tailPath":7.4,"drift":1.757,"worst":8.562,"flips":0,"lost":false}
+restart  72 300.000 540.000 - 60.000 60.000 60.000 6.667 10 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"tailPath":60,"drift":60,"worst":60,"flips":4,"lost":true}
+all      288 263.776 1629.097 188.866 31.845 27.165 541.927 2.719 10 148 284
+static max path/s after 4s: 0.431599
+CAM-SIM FAIL | 4/288 runs passed
+[exit 1]
+
+19 === Filtered PD - mixed idle ===
+$ node sim/cam-sim.mjs
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 (5..8 after idle) | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.940 6.739 1.392 0.012 0.006 3.087 0.000 0 0 0
+strafe   72 5.019 8.528 1.296 12.584 0.438 3.024 0.000 0 0 0
+flee     72 4.400 8.711 0.000 16.698 0.848 3.678 0.000 0 0 0
+restart  72 4.871 9.262 - 18.405 0.786 3.609 0.000 0 0 0
+all      288 4.557 9.262 1.392 11.925 0.520 3.678 0.000 0 0 0
+static max path/s after 4s: 0.006749
+CAM-SIM PASS | 288/288 runs passed
+[exit 0]
+
+20 === syntax ===
+$ node --check content.js
+
+[exit 0]
+
+21 === geom-test ===
+$ node sim/geom-test.mjs
+case | viewport x,y | error px | result
+full | 343.5,215 | 0 | PASS
+bars 40 | 383.5,215 | 0 | PASS
+overlay +6,+11 | 389.5,226 | 0 | PASS
+zoom 1.25 | 429.375,268.75 | 0 | PASS
+scene scale only | 429.375,268.75 | 0 | PASS
+fixed translated | 343.5,215 | 0 | PASS
+[exit 0]
+
+22 === controller-sim ===
+$ node sim/controller-sim.mjs
+┌─────────┬─────────────┬─────┬─────────┬────────┬──────────┬──────────┬───────────┬────────┬───────┬─────────┬────────┐
+│ (index) │ name        │ fps │ scale   │ frames │ mean_s   │ peak_pct │ cross_pct │ lag_px │ reset │ wrong_s │ result │
+├─────────┼─────────────┼─────┼─────────┼────────┼──────────┼──────────┼───────────┼────────┼───────┼─────────┼────────┤
+│ 0       │ 'static'    │ 60  │ '1.000' │ '6'    │ '0.0863' │ '62.62'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 1       │ '50px/s'    │ 60  │ '1.000' │ '-'    │ '-'      │ '-'      │ '-'       │ '6.60' │ '-'   │ 0       │ 'PASS' │
+│ 2       │ 'loss 1s'   │ 60  │ '1.000' │ '4'    │ '0.0678' │ '62.12'  │ '-'       │ '-'    │ true  │ 0       │ 'PASS' │
+│ 3       │ 'sens 1'    │ 60  │ '1.333' │ '6'    │ '0.0863' │ '63.07'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 4       │ 'sens 5'    │ 60  │ '0.800' │ '6'    │ '0.0863' │ '62.36'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 5       │ 'scale 1.6' │ 60  │ '1.600' │ '6'    │ '0.0863' │ '62.35'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 6       │ 'scale .55' │ 60  │ '0.550' │ '6'    │ '0.0863' │ '62.69'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 7       │ '30Hz'      │ 30  │ '1.000' │ '2'    │ '0.0685' │ '32.15'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+│ 8       │ '144Hz'     │ 144 │ '1.000' │ '14'   │ '0.0932' │ '84.50'  │ '0.00'    │ '-'    │ '-'   │ 0       │ 'PASS' │
+└─────────┴─────────────┴─────┴─────────┴────────┴──────────┴──────────┴───────────┴────────┴───────┴─────────┴────────┘
+[exit 0]
+
+23 === v18-test ===
+$ node sim/v18-test.mjs
+V18-TEST PASS | scan=3 hp readouts ok | xray toggle ok | labels+arrow ok | hpAll toggle ok
+[exit 0]
+
+24 === mouse-test ===
+$ node sim/mouse-test.mjs
+MOUSE-TEST PASS | RMB gate on/off | button isolation | keyboard unaffected
+[exit 0]
+
+25 === hyst-test ===
+$ node sim/hyst-test.mjs
+HYST-TEST PASS | alternating distances + DOM reorder | 9/10 frames + strict 55% | occlusion + xray | independent challengers | target loss + release + calibration resets
+[exit 0]
+
+26 === ring-test ===
+$ node sim/ring-test.mjs
+PASS defaults, 400px cone, display toggle, blur
+PASS popup cone save keeps loaded key and acquires
+PASS gate before blocker on down and up
+PASS exclusive menu cancelled; disabled input passes through
+PASS rebind while held releases old gate
+PASS replacement reacquires nearest on same frame
+PASS same element: one acquisition, streak survives until frame 10
+PASS forced same-element changeTarget preserves ring and streak
+PASS sign learning and watchdog do not gate the ring
+PASS 0.39/0.41 flicker, visibility checks, zero box and clipping
+PASS detached overlay remounts with existing HP pool
+PASS pointer lock canvas swap, collapse and recovery
+[exit 0]
+
+27 === final-no-damping ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/final-no-damping.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 (5..8 after idle) | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 36.913 974.240 468.768 0.864 0.179 36.585 0.042 1 3 68
+  first failure: {"mode":"static","k":0.08,"hz":30,"seed":1,"offset":2.689,"peak":11.586,"over":60.011,"path":7.166,"tailPath":0.279,"drift":1.304,"worst":7.597,"flips":0,"lost":false}
+strafe   72 5.097 11.465 62.183 16.272 0.769 7.024 0.000 0 0 68
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":1,"offset":4.467,"peak":6.751,"over":57.447,"path":6.327,"tailPath":3.463,"drift":0.79,"worst":4.522,"flips":0,"lost":false}
+flee     72 5.097 11.386 57.967 22.003 1.546 10.029 0.000 0 0 68
+  first failure: {"mode":"flee","k":0.08,"hz":30,"seed":1,"offset":3.791,"peak":7.939,"over":53.564,"path":12.071,"tailPath":8.584,"drift":1.696,"worst":6.74,"flips":0,"lost":false}
+restart  72 5.482 11.633 - 24.941 1.444 6.419 0.000 0 0 14
+  first failure: {"mode":"restart","k":0.08,"hz":144,"seed":1,"offset":8.166,"peak":11.012,"over":0,"path":28.764,"tailPath":28.208,"drift":2.033,"worst":5.106,"flips":0,"lost":false}
+all      288 13.147 974.240 468.768 16.020 0.985 36.585 0.010 1 3 218
+static max path/s after 4s: 0.717029
+CAM-SIM FAIL | 70/288 runs passed
+[exit 1]
+
+28 === final-no-sign-floor ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/final-no-sign-floor.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 (5..8 after idle) | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.940 6.739 1.392 0.012 0.006 3.087 0.000 0 0 0
+strafe   72 826.431 1654.957 12.215 70.031 67.227 1150.153 0.792 1 57 57
+  first failure: {"mode":"strafe","k":0.08,"hz":30,"seed":3,"offset":1112.323,"peak":1476.299,"over":0.463,"path":184.062,"tailPath":59.213,"drift":197.343,"worst":991.829,"flips":1,"lost":true}
+flee     72 4.400 8.711 0.000 16.698 0.848 3.678 0.000 0 0 0
+restart  72 992.293 1869.707 - 98.443 83.934 1062.805 2.000 2 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":1248.2,"peak":1621.578,"over":0,"path":202.498,"tailPath":64.87,"drift":192.169,"worst":1056.515,"flips":2,"lost":true}
+all      288 456.766 1869.707 12.215 46.296 38.004 1150.153 0.698 2 129 129
+static max path/s after 4s: 0.006749
+CAM-SIM FAIL | 159/288 runs passed
+[exit 1]
+
+29 === final-old-freeze ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/final-old-freeze.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 (5..8 after idle) | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 3.940 6.739 1.392 0.012 0.006 3.087 0.000 0 0 0
+strafe   72 5.019 8.528 1.296 12.584 0.438 3.024 0.000 0 0 0
+flee     72 4.400 8.711 0.000 16.698 0.848 3.678 0.000 0 0 0
+restart  72 300.000 540.000 - 60.000 60.000 60.000 6.000 8 72 72
+  first failure: {"mode":"restart","k":0.08,"hz":30,"seed":1,"offset":300,"peak":540,"over":0,"path":60,"tailPath":60,"drift":60,"worst":60,"flips":4,"lost":true}
+all      288 78.340 540.000 1.392 22.323 15.323 60.000 1.500 8 72 72
+static max path/s after 4s: 0.006749
+CAM-SIM FAIL | 216/288 runs passed
+[exit 1]
+
+30 === final-no-round ===
+$ node sim/cam-sim.mjs C:/Users/s1215/AppData/Local/hermes/cache/scratch/drift32de16/final-no-round.js
+10 s | k=.08/.15/.30 | Hz=30/60/144 | seeds=1..8 (5..8 after idle) | px, px/s, flips/10s
+mode      n   offset  peakMax overMax% path/s drift/s worst1s flipsAvg flipsMax lost fail
+static   72 9.061 17.724 2.393 0.016 0.007 1.124 0.000 0 0 24
+  first failure: {"mode":"static","k":0.08,"hz":144,"seed":1,"offset":17.724,"peak":17.724,"over":0,"path":0,"tailPath":0,"drift":0,"worst":0,"flips":0,"lost":false}
+strafe   72 10.278 19.788 3.331 12.260 0.493 3.107 0.000 0 0 24
+  first failure: {"mode":"strafe","k":0.08,"hz":144,"seed":1,"offset":18.621,"peak":19.433,"over":0,"path":10.658,"tailPath":10.62,"drift":0.513,"worst":1.779,"flips":0,"lost":false}
+flee     72 10.362 20.378 0.000 16.222 0.758 3.441 0.000 0 0 24
+  first failure: {"mode":"flee","k":0.08,"hz":144,"seed":1,"offset":18.722,"peak":20,"over":0,"path":14.562,"tailPath":14.679,"drift":1.044,"worst":2.462,"flips":0,"lost":false}
+restart  72 41.501 534.304 - 22.694 7.324 60.000 0.889 8 8 24
+  first failure: {"mode":"restart","k":0.08,"hz":144,"seed":1,"offset":294.305,"peak":534.304,"over":0,"path":60,"tailPath":60,"drift":60,"worst":60,"flips":8,"lost":true}
+all      288 17.801 534.304 3.331 12.798 2.146 60.000 0.222 8 8 96
+static max path/s after 4s: 0.001371
+CAM-SIM FAIL | 192/288 runs passed
+[exit 1]
