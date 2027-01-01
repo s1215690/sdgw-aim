@@ -1,4 +1,4 @@
-# SDGW 自瞄輔助 v2.11.0
+# SDGW 自瞄輔助 v2.10.1
 
 以你最穩嗰版 **v1.8.0 reference** 為底重做，跟住只加咗唔影響控制嘅嘢。
 
@@ -10,13 +10,6 @@
 - 上限 130px（防爆衝），跟唔到目標／冇 bridge 時自動 0。
 - **控制器滯後補償（v2.3）**：純 P 控制追移動瞄準點有 τ≈110ms 穩態滯後（目標或你自己高速移動時，螢幕速度幾百 px/s → 幾十 px 誤差）。v2.3 自動喺 lead 時間加 110ms（`lagCompMs`，用 `__sdgwAim.set({lagCompMs:0})` 可關）＋ 速度平滑 τ 由 0.12→0.06s、bridge 座標精度 0.1。合成測試：高速擺動目標平均誤差 38.8 → 14.4px。
 - 純瞄準層，唔改 sim 數據 → 真人房用得，唔會 desync。
-
-## v2.11.0：背擊優先選目標（critBack ×2）
-- 傷害機制（SimConfig）：`critBack 2`（背後 135° 錐 backAngle 2.356 rad）、`critSnipe 1.5`（狙擊模式）、`critBackSnipe 2.5`、`guardDamageRate 0.5`（盾減半）。
-- bridge 每 unit 加 `yaw`（index 9）；yaw 慣例實測：`facing=(sin yaw, cos yaw)`（R 橫移 = yaw+90°，L = yaw−90°）。
-- `isBehind(u)`：我→敵人方向 與 敵人 forward 點積 < −0.383（=cos 67.5°，135° 錐）→ 我哋喺佢背後。
-- 選目標時背後目標距離 ×0.75（cfg `backPref` 預設開；彈窗「優先射背後目標（×2 傷害）」）；stats 加 `bk`（1=目標背向我們）。
-- ⚠ bot 房測試：bot 一直面向玩家（dot≈1），所以 bk 一直 0；真人或多機先會見到 bk=1。
 
 ## v2.10.1：近戰武器時唔自瞄
 - 由 bridge 嘅 `me.wd[me.w][4]`（weapon def `melee` 旗標）判斷：近戰武器時 **即刻停止自瞄**（唔派 mousemove、放手自動開火、收埋目標圈），畫面上提示 `melee idle`。

@@ -14,7 +14,7 @@
     hpAll: true, xray: true, arrows: true, debug: true,
     signX: 1, signY: 1,
     leadMs: 250, leadMaxPx: 130, lagCompMs: 110, autoLead: true, leadBias: 0, aimCenter: true,
-    autoFire: true, autoSwitch: true, firePx: 18, rapidSwap: true, rapidCd: 80, meleeNoAim: true, backPref: true,
+    autoFire: true, autoSwitch: true, firePx: 18, rapidSwap: true, rapidCd: 80, meleeNoAim: true,
   };
   let cfg = { ...DEF };
   let aimKeyHeld = false;
@@ -358,36 +358,6 @@
       u: [-rz * fy, rz * fx - rx * fz, rx * fy],
     };
   }
-  // 名牌座標配對去 frame 嘅敵 unit（回傳 index 或 -1）
-  function matchFoe(best, cx, cy, K) {
-    if (!fr) return -1;
-    const b = basisOf(fr.cam, fr.look), cam = fr.cam;
-    let bi = -1, bd = 90;
-    for (let i = 0; i < fr.units.length; i++) {
-      const u = fr.units[i];
-      if (u[1] === fr.team) continue;
-      const ax = u[5] - cam[0], ay = u[6] - cam[1], az = u[7] - cam[2];
-      const af = ax * b.f[0] + ay * b.f[1] + az * b.f[2];
-      if (!(af > 50)) continue;
-      const px = cx - K * (ax * b.r[0] + az * b.r[2]) / af;
-      const py = cy - K * (ax * b.u[0] + ay * b.u[1] + az * b.u[2]) / af;
-      const d = Math.abs(px - best.x) + Math.abs(py - best.y - 33);
-      if (d < bd) { bd = d; bi = i; }
-    }
-    return bi;
-  }
-  // 我哋係唔係喺敵人背後（critBack 2× 條件）：敵人 forward=(sin yaw, cos yaw)
-  // 背向錐 = backAngle 2.356 rad (135°) → 點積 < -cos(67.5°) = -0.383
-  function isBehind(u) {
-    const mp = fr && fr.me && fr.me.p;
-    if (!mp || !u) return false;
-    const dx = mp[0] - u[5], dz = mp[2] - u[7];
-    const L = Math.hypot(dx, dz);
-    if (!(L > 1)) return false;
-    const yaw = +u[9] || 0;
-    return (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / L < -0.383;
-  }
-
   // 將 best（名牌螢幕座標）配對去 frame 嘅敵 unit，回傳螢幕空間 lead（px）
   function leadFor(best, cx, cy, K) {
     // 有效提前量 = 飛行時間 + 額外偏置 + 控制器滯後補償 lagCompMs
@@ -538,20 +508,14 @@
     readBridge(now);
     const K = cvr.height * 1.2217;
 
-    // 選目標：最近 onScreen（v1.8 規則）＋ 20% 位置黏滯；「背對我們」嘅敵人加權（critBack ×2）
+    // 選目標：最近 onScreen（v1.8 規則）＋ 20% 位置黏滯，避免多敵人密集時最近目標跳動；
+    // 黏滯純用位置（60px 內當同一目標），名牌重建完全唔影響。
     let best = null, bd = 1e9;
     if (cfg.enabled && aimKeyHeld) {
       let near = null, nd = 1e9;
       for (const p of foes) {
         if (!p.onScreen) continue;
-        const d0 = Math.hypot(p.x - cx, p.y - cy);
-        if (d0 > cfg.conePx) continue;
-        let bk = 0;
-        const bi = matchFoe(p, cx, cy, K);
-        if (bi >= 0 && isBehind(fr.units[bi])) bk = 1;
-        p.bk = bk;
-        const w = (cfg.backPref !== false && bk) ? 0.75 : 1;
-        const d = d0 * w;
+        const d = Math.hypot(p.x - cx, p.y - cy);
         if (d < nd) { nd = d; near = p; }
       }
       if (prevTarget && performance.now() - prevTargetAt < 250) {
@@ -563,11 +527,10 @@
         }
         if (cur && cd < 60) {
           const curD = Math.hypot(cur.x - cx, cur.y - cy);
-          const cw = (cfg.backPref !== false && cur.bk) ? 0.75 : 1;
-          if (curD <= cfg.conePx && (!near || curD * cw <= nd * 1.25)) { best = cur; bd = curD; }
+          if (curD <= cfg.conePx && (!near || curD <= nd * 1.25)) { best = cur; bd = curD; }
         }
       }
-      if (!best && near) { best = near; bd = Math.hypot(near.x - cx, near.y - cy); }
+      if (!best && near && nd <= cfg.conePx) { best = near; bd = nd; }
     }
     if (best) { prevTarget = { x: best.x, y: best.y }; prevTargetAt = performance.now(); }
 
@@ -666,7 +629,7 @@
       active: true, locked: true, dist: Math.round(bd), gain: +g.toFixed(3), cone: cfg.conePx,
       sx: (cfg.signX ?? 1), sy: (cfg.signY ?? 1), dispatched, hp: best.hp,
       lead: Math.round(Math.hypot(leadX, leadY)), vx: ld ? Math.round(ld.vx) : 0, vy: ld ? Math.round(ld.vy) : 0, vz: ld ? Math.round(ld.vz) : 0,
-      ex: Math.round(ex), ey: Math.round(ey), lk: fr ? fr.lk : -1, bk: best && best.bk ? 1 : 0,
+      ex: Math.round(ex), ey: Math.round(ey), lk: fr ? fr.lk : -1,
       br: fr ? 1 : 0, me: (fr && fr.me) ? 1 : 0,
       bx: Math.round(best.x), by: Math.round(best.y),
       ppx: lastProj ? Math.round(lastProj.px) : null, ppy: lastProj ? Math.round(lastProj.py) : null,
