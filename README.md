@@ -1,4 +1,4 @@
-# SDGW 自瞄輔助 v2.10.0
+# SDGW 自瞄輔助 v2.10.1
 
 以你最穩嗰版 **v1.8.0 reference** 為底重做，跟住只加咗唔影響控制嘅嘢。
 
@@ -10,6 +10,11 @@
 - 上限 130px（防爆衝），跟唔到目標／冇 bridge 時自動 0。
 - **控制器滯後補償（v2.3）**：純 P 控制追移動瞄準點有 τ≈110ms 穩態滯後（目標或你自己高速移動時，螢幕速度幾百 px/s → 幾十 px 誤差）。v2.3 自動喺 lead 時間加 110ms（`lagCompMs`，用 `__sdgwAim.set({lagCompMs:0})` 可關）＋ 速度平滑 τ 由 0.12→0.06s、bridge 座標精度 0.1。合成測試：高速擺動目標平均誤差 38.8 → 14.4px。
 - 純瞄準層，唔改 sim 數據 → 真人房用得，唔會 desync。
+
+## v2.10.1：近戰武器時唔自瞄
+- 由 bridge 嘅 `me.wd[me.w][4]`（weapon def `melee` 旗標）判斷：近戰武器時 **即刻停止自瞄**（唔派 mousemove、放手自動開火、收埋目標圈），畫面上提示 `melee idle`。
+- cfg `meleeNoAim`（預設 true），彈窗新增「近戰武器時唔自瞄」開關。
+- 實機驗證：步槍 active=true、dispatched 上升 → 切 Digit1（近戰）→ stats `{active:false, melee:true}`、dispatched 停止增加。
 
 ## v2.10.0：GitHub 一鍵更新（唔再逐次傳 zip）
 - 專案上載到 GitHub：`https://github.com/s1215690/sdgw-aim`

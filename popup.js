@@ -19,6 +19,7 @@ const autoFireEl = document.getElementById("autoFire");
 const autoSwitchEl = document.getElementById("autoSwitch");
 const rapidSwapEl = document.getElementById("rapidSwap");
 const aimHitGateEl = document.getElementById("aimHitGate");
+const meleeNoAimEl = document.getElementById("meleeNoAim");
 const firePxEl = document.getElementById("firePx");
 const firePxLbl = document.getElementById("firePxLbl");
 const updBtn = document.getElementById("updBtn");
@@ -56,13 +57,14 @@ function load() {
     autoSwitchEl.checked = a.autoSwitch !== false;
     rapidSwapEl.checked = a.rapidSwap !== false;
     aimHitGateEl.checked = a.aimHitGate !== false;
+    meleeNoAimEl.checked = a.meleeNoAim !== false;
     firePxEl.value = a.firePx ?? 18;
     firePxLbl.textContent = (a.firePx ?? 18) + "px";
   });
 }
 function save() {
   chrome.storage.local.set({
-    sdgw_aim: { enabled: toggle.checked, strength: parseFloat(strength.value), key: keyBtn.dataset.code || "Mouse2", showRing: ringEl.checked, aimYOff: parseInt(aimY.value, 10), aimXOff: parseInt(aimX.value, 10), hpAll: hpAllEl.checked, xray: xrayEl.checked, arrows: arrowsEl.checked, conePx: parseInt(coneEl.value, 10), debug: debugEl.checked, autoLead: autoLeadEl.checked, leadBias: parseInt(leadBiasEl.value, 10), autoFire: autoFireEl.checked, autoSwitch: autoSwitchEl.checked, rapidSwap: rapidSwapEl.checked, aimHitGate: aimHitGateEl.checked, firePx: parseInt(firePxEl.value, 10) },
+    sdgw_aim: { enabled: toggle.checked, strength: parseFloat(strength.value), key: keyBtn.dataset.code || "Mouse2", showRing: ringEl.checked, aimYOff: parseInt(aimY.value, 10), aimXOff: parseInt(aimX.value, 10), hpAll: hpAllEl.checked, xray: xrayEl.checked, arrows: arrowsEl.checked, conePx: parseInt(coneEl.value, 10), debug: debugEl.checked, autoLead: autoLeadEl.checked, leadBias: parseInt(leadBiasEl.value, 10), autoFire: autoFireEl.checked, autoSwitch: autoSwitchEl.checked, rapidSwap: rapidSwapEl.checked, aimHitGate: aimHitGateEl.checked, meleeNoAim: meleeNoAimEl.checked, firePx: parseInt(firePxEl.value, 10) },
   });
 }
 firePxEl.addEventListener("input", () => { firePxLbl.textContent = firePxEl.value + "px"; });
@@ -71,6 +73,7 @@ autoFireEl.addEventListener("change", save);
 autoSwitchEl.addEventListener("change", save);
 rapidSwapEl.addEventListener("change", save);
 aimHitGateEl.addEventListener("change", save);
+meleeNoAimEl.addEventListener("change", save);
 leadBiasEl.addEventListener("input", () => { leadBiasLbl.textContent = leadBiasEl.value + "ms"; });
 leadBiasEl.addEventListener("change", save);
 autoLeadEl.addEventListener("change", save);

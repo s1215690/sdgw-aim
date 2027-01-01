@@ -14,7 +14,7 @@
     hpAll: true, xray: true, arrows: true, debug: true,
     signX: 1, signY: 1,
     leadMs: 250, leadMaxPx: 130, lagCompMs: 110, autoLead: true, leadBias: 0, aimCenter: true,
-    autoFire: true, autoSwitch: true, firePx: 18, rapidSwap: true, rapidCd: 80,
+    autoFire: true, autoSwitch: true, firePx: 18, rapidSwap: true, rapidCd: 80, meleeNoAim: true,
   };
   let cfg = { ...DEF };
   let aimKeyHeld = false;
@@ -536,6 +536,19 @@
 
     updateInfo(foes, cvr);
     flushLog(now);
+
+    // 近戰武器：唔自瞄（cfg.meleeNoAim，預設開）→ 即刻放手＋唔派滑鼠事件
+    const wdef = (fr && fr.me && fr.me.wd) ? fr.me.wd[fr.me.w | 0] : null;
+    const meleeNow = !!(wdef && wdef[4] === 1);
+    if (best && meleeNow && cfg.meleeNoAim !== false) {
+      if (autoFireOn) setAutoFire(false);
+      lastStats = { active: false, locked: false, melee: true, dist: Math.round(bd), gain: +gain.toFixed(3), cone: cfg.conePx, dispatched };
+      if (loggedActive) { loggedActive = false; dlog("melee idle"); }
+      lastT = now;
+      hideRing();
+      updateDebug();
+      return;
+    }
 
     if (!best) {
       if (autoFireOn) setAutoFire(false);
