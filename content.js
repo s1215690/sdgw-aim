@@ -498,6 +498,7 @@
 
   function frame() {
     if (!running) return;
+    let fireWhy = "off";
     requestAnimationFrame(frame);
     const cv = mainCanvas();
     if (!cv) { hideRing(); hidePools(labelPool); hidePools(arrowPool); updateDebug(); return; }
@@ -608,7 +609,9 @@
         const autoW = !dp || dp[3] === 1;
         // 綠框閘：遊戲自己嘅 aimHit（sim.view().aimHit）＝遊戲認為準星已對住敵人
         const greenOk = cfg.aimHitGate === false || fr.lk < 0 || fr.lk === 1;
-        const wantBase = cfg.enabled && aimKeyHeld && hasAmmo && greenOk && Math.hypot(ex, ey) <= (cfg.firePx ?? 18);
+        const errPx = Math.hypot(ex, ey);
+        const wantBase = cfg.enabled && aimKeyHeld && hasAmmo && greenOk && errPx <= (cfg.firePx ?? 18);
+        fireWhy = !cfg.enabled ? "off" : !aimKeyHeld ? "noaimkey" : !hasAmmo ? "noammo" : !greenOk ? "green0" : errPx > (cfg.firePx ?? 18) ? "err" : sl[1] > 0 ? "cool" : "fire";
         if (autoFireOn) {
           if (!wantBase) { if (now >= firePulseUntil) setAutoFire(false); }
           else if (!autoW && now >= firePulseUntil) setAutoFire(false);
@@ -620,6 +623,7 @@
         // 冇 bridge（boost.js MAIN world 未跑／Chrome 舊過 111）：後備自動開火
         // 只用誤差閘 ＋ 定時脈衝（冇武器資料，唔知 Cool／彈量，靠遊戲自己忽略）
         const wantB = cfg.enabled && aimKeyHeld && Math.hypot(ex, ey) <= (cfg.firePx ?? 18);
+        fireWhy = wantB ? "fire" : "nobridge";
         if (wantB) {
           if (!autoFireOn && now >= blindNext) { setAutoFire(true); firePulseUntil = now + 45; blindNext = now + 160; }
           else if (autoFireOn && now >= firePulseUntil) setAutoFire(false);
@@ -631,7 +635,7 @@
       active: true, locked: true, dist: Math.round(bd), gain: +g.toFixed(3), cone: cfg.conePx,
       sx: (cfg.signX ?? 1), sy: (cfg.signY ?? 1), dispatched, hp: best.hp,
       lead: Math.round(Math.hypot(leadX, leadY)), vx: ld ? Math.round(ld.vx) : 0, vy: ld ? Math.round(ld.vy) : 0, vz: ld ? Math.round(ld.vz) : 0,
-      ex: Math.round(ex), ey: Math.round(ey), lk: fr ? fr.lk : -1,
+      ex: Math.round(ex), ey: Math.round(ey), lk: fr ? fr.lk : -1, fw: fireWhy,
       br: fr ? 1 : 0, me: (fr && fr.me) ? 1 : 0,
       bx: Math.round(best.x), by: Math.round(best.y),
       ppx: lastProj ? Math.round(lastProj.px) : null, ppy: lastProj ? Math.round(lastProj.py) : null,

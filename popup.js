@@ -27,6 +27,7 @@ updBtn.addEventListener("click", () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("update.html") });
 });
 
+const FW_LABEL = { fire: "開火中", cool: "武器冷卻", noammo: "冇彈／等回彈", green0: "綠框未出", err: "誤差>firePx", noaimkey: "未按自瞄鍵", off: "未啟用", nobridge: "冇bridge" };
 const KEY_LABEL = (code) => {
   if (code === "Mouse2") return "右鍵";
   if (code === "Mouse1") return "中鍵";
@@ -120,7 +121,7 @@ setInterval(() => {
     chrome.tabs.sendMessage(tabs[0].id, { type: "sdgw-aim-stats" }, (r) => {
       if (chrome.runtime.lastError || !r) { aimStats.textContent = "狀態：開一個 sd.yongpu.net 分頁"; logBox.textContent = "log：—"; return; }
       if (!r.enabled) { aimStats.textContent = "狀態：已停用"; return; }
-      if (r.active) aimStats.textContent = "追蹤中｜誤差 " + r.dist + "px｜派咗 " + (r.dispatched || 0) + " 個事件｜bridge " + (r.br ? "✓" : "✗") + "｜me " + (r.me ? "✓" : "✗") + "｜綠框 " + (r.lk > 0 ? "✓" : (r.lk < 0 ? "—" : "✗"));
+      if (r.active) aimStats.textContent = "追蹤中｜誤差 " + r.dist + "px｜派咗 " + (r.dispatched || 0) + " 個事件｜bridge " + (r.br ? "✓" : "✗") + "｜me " + (r.me ? "✓" : "✗") + "｜綠框 " + (r.lk > 0 ? "✓" : (r.lk < 0 ? "—" : "✗")) + "｜火 " + (FW_LABEL[r.fw] || (r.fw || "—"));
       else if (r.melee) aimStats.textContent = "近戰武器：自瞄已停用（近戰武器時唔自瞄）｜bridge " + (r.br ? "✓" : "✗");
       else aimStats.textContent = "待機｜按住 " + KEY_LABEL(r.key) + " 追蹤（cone " + r.cone + "px）｜bridge " + (r.br ? "✓" : "✗") + "｜me " + (r.me ? "✓" : "✗");
       chrome.tabs.sendMessage(tabs[0].id, { type: "sdgw-aim-log" }, (l) => {

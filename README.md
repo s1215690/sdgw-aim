@@ -1,3 +1,7 @@
+## v2.13.0：Popup 顯示「點解唔開火」
+- stats 加 `fw`：off / noaimkey / noammo / green0（綠框未出）/ err（誤差>firePx）/ cool（冷卻）/ fire；popup 追蹤中狀態行加入「火 …」。
+- 目的：唔開槍時一眼睇到原因。
+
 ## v2.12.0：Popup 診斷加「近戰武器停用自瞄」提示
 - content 嘅 inactive stats 都帶 `br/me/lk`；popup 待機時顯示 bridge ✓/✗、me ✓/✗。
 - 若目前武器係近戰（meleeNoAim 開）→ popup 顯示「近戰武器：自瞄已停用」。
